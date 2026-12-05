@@ -2,6 +2,15 @@
 
 The history of rakun before its first release (the Heroic cleanup and Relic) lives in the `upstream` repository. The detailed notes of the versions before this first release are in the git history of this file.
 
+## 0.5.0 — Web search
+
+### Added
+
+- Game search in the web: a **Search** button in the top bar (also visible on narrow screens) opens an expandable search bar that filters the library live as you type, alongside the active store, installed and sort filters.
+  - Matching is case- and accent-insensitive (`pokemon` matches `Pokémon`) and supports multiple words in any order.
+  - Shows a live match count (`count / total`), a clear/close button (`✕`) and a dedicated empty state with a **Clear search** button when nothing matches.
+  - Keyboard and gamepad shortcuts: `/` or `Ctrl+K` (`L2` on a gamepad) opens and focuses search, `Enter` or `↓` moves focus to the filtered grid, and `Esc` (`B` on a gamepad) clears and closes it.
+
 ## 0.4.3 — Stuck GOG updates
 
 ### Fixed
