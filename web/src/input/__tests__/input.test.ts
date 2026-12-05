@@ -10,6 +10,7 @@ describe('keyToAction', () => {
     expect(keyToAction('PageDown')).toBe('nextStore')
     expect(keyToAction('m')).toBe('menu')
     expect(keyToAction('q')).toBe('quit')
+    expect(keyToAction('/')).toBe('search')
     expect(keyToAction('F5')).toBeUndefined()
   })
 })
@@ -61,11 +62,13 @@ describe('controller layout', () => {
 
   test('the hints speak of keys without a pad and of buttons with one', () => {
     expect(hintKeys(null).select).toBe('Enter')
+    expect(hintKeys(null).search).toBe('/')
     expect(hintKeys('ps5')).toMatchObject({
       select: '✕',
       back: '◯',
       installed: '□',
-      downloads: '△'
+      downloads: '△',
+      search: 'L2'
     })
     expect(hintKeys('xbox')).toMatchObject({
       select: 'A',

@@ -17,6 +17,7 @@ export function Hints({
     [keys.installed, t('hint.installed')],
     [keys.downloads, t('hint.downloads')],
     [keys.sort, t('hint.sort')],
+    [keys.search, t('hint.search')],
     [keys.refresh, t('hint.refresh')],
     [keys.menu, t('hint.menu')],
     ...(window.rakun.quit

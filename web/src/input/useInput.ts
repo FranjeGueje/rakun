@@ -24,6 +24,11 @@ function isTyping(target: EventTarget | null): boolean {
 /** Listens to the keyboard and to the gamepad, once for the whole app */
 export function startInput(): () => void {
   const onKey = (event: KeyboardEvent) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      dispatch('search')
+      return
+    }
     if (isTyping(event.target)) return
     const action = keyToAction(event.key)
     if (!action || event.ctrlKey || event.altKey || event.metaKey) return

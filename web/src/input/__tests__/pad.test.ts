@@ -23,6 +23,7 @@ describe('readPad', () => {
       [3, 'downloads'],
       [4, 'prevStore'],
       [5, 'nextStore'],
+      [6, 'search'],
       [7, 'sort'],
       [8, 'menu'],
       [9, 'refresh']

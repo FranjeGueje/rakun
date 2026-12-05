@@ -18,7 +18,7 @@ rakun is **not a launcher**. It never runs your games: Steam does. rakun's job i
 - Shows your **library** and a **download queue** you can pause, resume and cancel
 - **Installs, updates, repairs and uninstalls** games, picks Windows or Linux builds, and can adopt a game that is already on your disk
 - Adds each game to **Steam** (shortcut, Proton prefix, cover art) when the install finishes
-- Comes with a **web page** (library, downloads, accounts) and a **command line**, `rakunctl`
+- Comes with a **web page** (library, search, downloads, accounts) and a **command line**, `rakunctl`
 
 ## How it works
 

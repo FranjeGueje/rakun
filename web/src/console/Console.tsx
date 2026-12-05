@@ -8,6 +8,7 @@ import type { State } from '../state/reducer'
 import {
   cycle,
   capsOf,
+  gamesInView,
   moveInGrid,
   quitMessageKey,
   storeTabs,
@@ -23,6 +24,7 @@ import { Downloads } from './Downloads'
 import { GameSheet } from './GameSheet'
 import { Hints } from './Hints'
 import { Menu } from './Menu'
+import { SearchBar, SearchIcon } from './SearchBar'
 import { useColumns } from './useColumns'
 
 type Props = {
@@ -38,13 +40,51 @@ function tabLabel(tabs: StoreTab[], id: Runner): string {
   return tab ? `${tab.store.label}${tab.loading ? ' …' : ''}` : id
 }
 
+function EmptyStage({
+  query,
+  loaded,
+  refreshing,
+  t,
+  onClearSearch
+}: {
+  query: string
+  loaded: boolean
+  refreshing: boolean
+  t: Translate
+  onClearSearch: () => void
+}) {
+  if (query) {
+    return (
+      <div className="empty">
+        <p>{t('search.empty', { query })}</p>
+        <button className="chip active" onClick={onClearSearch}>
+          {t('search.clear')}
+        </button>
+      </div>
+    )
+  }
+  if (!loaded || refreshing) {
+    return <p className="empty">{t('grid.loading')}</p>
+  }
+  return (
+    <p className="empty">
+      {t('grid.empty')}
+      <br />
+      {t('accounts.noneHint')}
+    </p>
+  )
+}
+
 /** The only screen: the library as a grid of covers, with the filters on top */
 export function Console({ state, actions, t, layout }: Props) {
   const [filters, setFilters] = useState<Filters>({
     store: 'all',
     installedOnly: false,
-    ascending: true
+    ascending: true,
+    query: ''
   })
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
   const [focused, setFocused] = useState(0)
   const [openGame, setOpenGame] = useState<GameInfo | null>(null)
   const [downloadsOpen, setDownloadsOpen] = useState(false)
@@ -68,6 +108,10 @@ export function Console({ state, actions, t, layout }: Props) {
   const games = useMemo(
     () => visibleGames(state.games, filters),
     [state.games, filters]
+  )
+  const totalInView = useMemo(
+    () => gamesInView(state.games, filters.store, filters.installedOnly).length,
+    [state.games, filters.store, filters.installedOnly]
   )
   const columns = useColumns(gridRef, games.length)
   const index = Math.min(focused, Math.max(0, games.length - 1))
@@ -95,6 +139,19 @@ export function Console({ state, actions, t, layout }: Props) {
     setFocused(0)
   }
 
+  const openSearch = () => {
+    setSearchOpen(true)
+    searchRef.current?.focus()
+    searchRef.current?.select()
+  }
+
+  const closeSearch = () => {
+    setSearchOpen(false)
+    change({ query: '' })
+  }
+
+  const toggleSearch = () => (searchOpen ? closeSearch() : openSearch())
+
   useLayer((action) => {
     if (action === 'confirm') {
       if (games[index]) setOpenGame(games[index])
@@ -112,9 +169,11 @@ export function Console({ state, actions, t, layout }: Props) {
     else if (action === 'toggleInstalled')
       change({ installedOnly: !filters.installedOnly })
     else if (action === 'sort') change({ ascending: !filters.ascending })
+    else if (action === 'search') openSearch()
     else if (action === 'downloads') setDownloadsOpen(true)
     else if (action === 'refresh') actions.refresh()
     else if (action === 'menu') setMenuOpen(true)
+    else if (action === 'back' && (searchOpen || filters.query)) closeSearch()
     else if (window.rakun.quit && (action === 'back' || action === 'quit')) {
       void window.rakun.owns?.().then(setOwnsRakun)
       setAskQuit(true)
@@ -169,18 +228,27 @@ export function Console({ state, actions, t, layout }: Props) {
             <img className="wordmark" src="./wordmark.svg" alt="" height="26" />
           )}
         </div>
-        <nav className="chips right more">
-          <button className="chip" onClick={() => setDownloadsOpen(true)}>
+        <nav className="chips right">
+          <button
+            className={`chip searchToggle${searchOpen || filters.query ? ' active' : ''}`}
+            aria-label={t('header.search')}
+            aria-expanded={searchOpen}
+            onClick={toggleSearch}
+          >
+            <SearchIcon />
+            <span className="searchToggleLabel">{t('header.search')}</span>
+          </button>
+          <button className="chip more" onClick={() => setDownloadsOpen(true)}>
             {t('header.downloads')}
             {state.queue.elements.length > 0 && (
               <span className="count">{state.queue.elements.length}</span>
             )}
           </button>
-          <button className="chip" onClick={() => setMenuOpen(true)}>
+          <button className="chip more" onClick={() => setMenuOpen(true)}>
             {t('header.settings')}
           </button>
           <button
-            className="chip"
+            className="chip more"
             onClick={actions.refresh}
             disabled={state.refreshing}
           >
@@ -188,7 +256,7 @@ export function Console({ state, actions, t, layout }: Props) {
           </button>
           {window.rakun.quit && (
             <button
-              className="chip danger"
+              className="chip danger more"
               onClick={() => window.rakun.quit?.()}
             >
               {t('header.quit')}
@@ -205,21 +273,30 @@ export function Console({ state, actions, t, layout }: Props) {
         </button>
       </header>
 
-      <h2 className="focusTitle">{games[index]?.title ?? ''}</h2>
+      <div className="subBar">
+        <h2 className="focusTitle">{games[index]?.title ?? ''}</h2>
+        {searchOpen && (
+          <SearchBar
+            value={filters.query ?? ''}
+            count={games.length}
+            total={totalInView}
+            inputRef={searchRef}
+            t={t}
+            onChange={(query) => change({ query })}
+            onClose={closeSearch}
+          />
+        )}
+      </div>
 
       <main className="stage" ref={setStage}>
         {games.length === 0 ? (
-          <p className="empty">
-            {state.loaded && !state.refreshing ? (
-              <>
-                {t('grid.empty')}
-                <br />
-                {t('accounts.noneHint')}
-              </>
-            ) : (
-              t('grid.loading')
-            )}
-          </p>
+          <EmptyStage
+            query={(filters.query ?? '').trim()}
+            loaded={state.loaded}
+            refreshing={state.refreshing}
+            t={t}
+            onClearSearch={closeSearch}
+          />
         ) : (
           <ScrollRoot.Provider value={stage}>
             <div className="grid" ref={gridRef} role="listbox">

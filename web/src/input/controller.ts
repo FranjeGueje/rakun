@@ -35,6 +35,7 @@ type HintKeys = {
   installed: string
   downloads: string
   sort: string
+  search: string
   refresh: string
   menu: string
   quit: string
@@ -51,6 +52,7 @@ export function hintKeys(layout: ControllerLayout | null): HintKeys {
       installed: 'I',
       downloads: 'D',
       sort: 'S',
+      search: '/',
       refresh: 'R',
       menu: 'M',
       quit: 'Esc',
@@ -64,6 +66,7 @@ export function hintKeys(layout: ControllerLayout | null): HintKeys {
     installed: names.secondary,
     downloads: names.tertiary,
     sort: 'R2',
+    search: 'L2',
     refresh: 'Start',
     menu: 'Select',
     quit: names.back,
