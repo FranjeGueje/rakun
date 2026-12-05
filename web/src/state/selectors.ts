@@ -44,18 +44,58 @@ export type Filters = {
   store: Runner | 'all'
   installedOnly: boolean
   ascending: boolean
+  query?: string
+}
+
+/** Lowercase without diacritics, so «pokemon» matches «Pokémon» */
+export function normalizeSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+function searchWords(query: string): string[] {
+  return normalizeSearch(query).trim().split(/\s+/).filter(Boolean)
+}
+
+function matchesWords(title: string, words: string[]): boolean {
+  const haystack = normalizeSearch(title)
+  return words.every((word) => haystack.includes(word))
+}
+
+/** Every word of the query must appear in the title, in any order */
+export function matchesSearch(title: string, query: string): boolean {
+  const words = searchWords(query)
+  return words.length === 0 || matchesWords(title, words)
+}
+
+/** Non-DLC games matching the active store and installed filter, without sorting */
+export function gamesInView(
+  games: GameInfo[],
+  store: Filters['store'],
+  installedOnly: boolean
+): GameInfo[] {
+  return games.filter(
+    (game) =>
+      !game.install.is_dlc &&
+      (store === 'all' || game.runner === store) &&
+      (!installedOnly || game.is_installed)
+  )
 }
 
 /** What the grid lists: DLC is not installable on its own */
 export function visibleGames(games: GameInfo[], filters: Filters): GameInfo[] {
-  return games
-    .filter((game) => !game.install.is_dlc)
-    .filter((game) => filters.store === 'all' || game.runner === filters.store)
-    .filter((game) => !filters.installedOnly || game.is_installed)
-    .sort((a, b) => {
-      const order = a.title.localeCompare(b.title)
-      return filters.ascending ? order : -order
-    })
+  const scoped = gamesInView(games, filters.store, filters.installedOnly)
+  const words = searchWords(filters.query ?? '')
+  const matched =
+    words.length === 0
+      ? scoped
+      : scoped.filter((game) => matchesWords(game.title, words))
+  return matched.sort((a, b) => {
+    const order = a.title.localeCompare(b.title)
+    return filters.ascending ? order : -order
+  })
 }
 
 export type StoreTab = { store: StoreInfo; loading: boolean }

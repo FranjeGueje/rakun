@@ -5,8 +5,10 @@ import {
   cycle,
   installParams as installParamsWith,
   isBusy,
+  matchesSearch,
   menuValue,
   moveInGrid,
+  normalizeSearch,
   platformFor as platformWith,
   quitMessageKey,
   storeTabs,
@@ -108,6 +110,44 @@ describe('visibleGames', () => {
     const list = [game('b'), game('a')]
     visibleGames(list, all)
     expect(list.map((g) => g.app_name)).toEqual(['b', 'a'])
+  })
+
+  test('filters by search query together with store and installed', () => {
+    const titled = [
+      game('zelda', {
+        title: 'The Legend of Zelda: Breath of the Wild',
+        runner: 'gog',
+        is_installed: true
+      }),
+      game('poke', { title: 'Pokémon Café', runner: 'legendary' }),
+      game('other', { title: 'Hades', runner: 'gog' })
+    ]
+    expect(
+      visibleGames(titled, { ...all, query: 'wild zelda' }).map(
+        (g) => g.app_name
+      )
+    ).toEqual(['zelda'])
+    expect(
+      visibleGames(titled, { ...all, query: 'pokemon cafe' }).map(
+        (g) => g.app_name
+      )
+    ).toEqual(['poke'])
+    expect(
+      visibleGames(titled, { ...all, store: 'gog', query: 'pokemon' })
+    ).toEqual([])
+  })
+})
+
+describe('search matching', () => {
+  test('normalizeSearch strips diacritics and lowercases', () => {
+    expect(normalizeSearch('Pokémon Café')).toBe('pokemon cafe')
+  })
+
+  test('matchesSearch matches multi-word queries in any order and ignores blank queries', () => {
+    expect(matchesSearch('Hollow Knight', '')).toBe(true)
+    expect(matchesSearch('Hollow Knight', '   ')).toBe(true)
+    expect(matchesSearch('Hollow Knight', 'knight hol')).toBe(true)
+    expect(matchesSearch('Hollow Knight', 'hollow silksong')).toBe(false)
   })
 })
 

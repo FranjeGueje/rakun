@@ -176,6 +176,66 @@ describe('library', () => {
   })
 })
 
+describe('search', () => {
+  test('the Search button opens the search bar and filters games live with a match count', async () => {
+    setup()
+    await screen.findByTitle('Alpha')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    const input = screen.getByRole('searchbox', { name: 'Search' })
+    expect(document.activeElement).toBe(input)
+
+    fireEvent.change(input, { target: { value: 'gam' } })
+    expect(
+      Array.from(document.querySelectorAll('.card')).map((c) =>
+        c.getAttribute('title')
+      )
+    ).toEqual(['Gamma'])
+    expect(screen.getByText('1 / 3')).toBeTruthy()
+    expect(focusTitle()).toBe('Gamma')
+  })
+
+  test('the / shortcut and Ctrl+K open search, Enter returns to the grid and Escape clears it', async () => {
+    setup()
+    await screen.findByTitle('Alpha')
+
+    press('/')
+    const input = screen.getByRole('searchbox', { name: 'Search' })
+    fireEvent.change(input, { target: { value: 'beta' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(document.activeElement).not.toBe(input)
+
+    // Back on the grid while a search is active clears the search
+    press('Escape')
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    expect(document.querySelectorAll('.card')).toHaveLength(3)
+
+    // Ctrl+K opens it again
+    act(() => void fireEvent.keyDown(window, { key: 'k', ctrlKey: true }))
+    expect(screen.getByRole('searchbox', { name: 'Search' })).toBeTruthy()
+  })
+
+  test('an unmatched search offers a Clear search button instead of the empty-accounts hint', async () => {
+    setup()
+    await screen.findByTitle('Alpha')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    const input = screen.getByRole('searchbox', { name: 'Search' })
+    fireEvent.change(input, { target: { value: 'nope' } })
+
+    expect(screen.getByText('No games match «nope».')).toBeTruthy()
+    expect(screen.queryByText(/No store is signed in/)).toBeNull()
+
+    fireEvent.click(
+      screen
+        .getAllByRole('button', { name: 'Clear search' })
+        .find((button) => button.classList.contains('chip'))!
+    )
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    expect(document.querySelectorAll('.card')).toHaveLength(3)
+  })
+})
+
 describe('game sheet', () => {
   test('a game not installed offers to install it, into the default folder', async () => {
     const rakun = setup()

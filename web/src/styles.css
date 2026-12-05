@@ -135,12 +135,122 @@ button {
   background: color-mix(in srgb, var(--text) 20%, transparent);
 }
 
+.subBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 28px;
+  min-height: 2.8rem;
+}
+
 .focusTitle {
   margin: 0;
-  padding: 4px 28px;
-  min-height: 2.2rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 1.4rem;
   font-weight: 600;
+}
+
+.searchToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.searchIcon {
+  flex-shrink: 0;
+}
+
+@keyframes searchIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(380px, 46vw);
+  padding: 6px 10px 6px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+  animation: searchIn 140ms ease;
+}
+
+.searchBar:focus-within {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--text);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--muted);
+}
+
+/* Hide the browser's native clear button so only our styled one shows */
+.searchInput::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.searchCount {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.searchClear {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--muted);
+  font-size: 0.75rem;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.searchClear:hover {
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+  color: var(--text);
 }
 
 .stage {
@@ -566,7 +676,7 @@ kbd {
 /* Narrow windows (a phone, a half screen): a one-row bar with the stores and a ☰ for the rest, no key hints */
 @media (max-width: 800px) {
   .topBar {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto auto auto;
     padding: 10px 14px 4px;
   }
 
@@ -582,9 +692,23 @@ kbd {
     flex-shrink: 0;
   }
 
+  .topBar .chips.right {
+    grid-column: 3;
+    grid-row: 1;
+    flex-wrap: nowrap;
+  }
+
+  .searchToggleLabel {
+    display: none;
+  }
+
+  .searchToggle {
+    padding: 6px 10px;
+  }
+
   .burger {
     display: inline-flex;
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
   }
 
@@ -620,15 +744,29 @@ kbd {
     display: block;
   }
 
-  .topBar.open .chips.right.more {
-    display: flex;
+  .topBar.open .chips.right {
     grid-column: 1 / -1;
     grid-row: 2;
+    flex-wrap: wrap;
     justify-content: flex-start;
   }
 
-  .focusTitle {
+  .topBar.open .searchToggleLabel {
+    display: inline;
+  }
+
+  .subBar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
     padding: 4px 14px;
+  }
+
+  .searchBar {
+    width: 100%;
+  }
+
+  .focusTitle {
     font-size: 1.2rem;
   }
 

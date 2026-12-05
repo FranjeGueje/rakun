@@ -18,6 +18,7 @@ export type Action =
   | 'refresh'
   | 'quit'
   | 'menu'
+  | 'search'
 
 const KEYS: Record<string, Action> = {
   ArrowUp: 'up',
@@ -37,7 +38,8 @@ const KEYS: Record<string, Action> = {
   s: 'sort',
   r: 'refresh',
   q: 'quit',
-  m: 'menu'
+  m: 'menu',
+  '/': 'search'
 }
 
 export function keyToAction(key: string): Action | undefined {

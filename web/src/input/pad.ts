@@ -8,6 +8,7 @@ const BUTTONS: Record<number, Action> = {
   3: 'downloads', // Y / △
   4: 'prevStore', // L1
   5: 'nextStore', // R1
+  6: 'search', // L2
   7: 'sort', // R2
   8: 'menu', // Select / View
   9: 'refresh' // Start

@@ -18,7 +18,7 @@ rakun **no es un lanzador**. Nunca ejecuta tus juegos: lo hace Steam. Lo suyo es
 - Muestra tu **biblioteca** y una **cola de descargas** que puedes pausar, reanudar y cancelar
 - **Instala, actualiza, repara y desinstala** juegos, elige la versión de Windows o Linux y puede adoptar un juego que ya está en tu disco
 - Añade cada juego a **Steam** (acceso directo, prefijo de Proton, carátulas) al terminar la instalación
-- Incluye una **página web** (biblioteca, descargas, cuentas) y una **línea de comandos**, `rakunctl`
+- Incluye una **página web** (biblioteca, búsqueda, descargas, cuentas) y una **línea de comandos**, `rakunctl`
 
 ## Cómo funciona
 
